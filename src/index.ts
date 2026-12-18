@@ -1,5 +1,4 @@
-import dotenv from 'dotenv'
-dotenv.config()
+import 'dotenv/config'
 
 import mongoose from 'mongoose'
 mongoose.connect(process.env.DB!)
@@ -8,6 +7,7 @@ import express from 'express'
 import cors from 'cors'
 import authRouter from './router/auth.router'
 import cookieParser from 'cookie-parser'
+import storageRouter from './router/storage.router'
 
 const app = express()
 app.listen(process.env.PORT || 8080, ()=>console.log(`server running on ${process.env.PORT}`))
@@ -21,3 +21,4 @@ app.use(express.json())
 app.use(express.urlencoded({extended: false}))
 
 app.use("/auth", authRouter)
+app.use("/storage", storageRouter)
