@@ -8,6 +8,7 @@ import cors from 'cors'
 import authRouter from './router/auth.router'
 import cookieParser from 'cookie-parser'
 import storageRouter from './router/storage.router'
+import AuthMiddleware from './middleware/auth.middleware'
 
 const app = express()
 app.listen(process.env.PORT || 8080, ()=>console.log(`server running on ${process.env.PORT}`))
@@ -21,4 +22,4 @@ app.use(express.json())
 app.use(express.urlencoded({extended: false}))
 
 app.use("/auth", authRouter)
-app.use("/storage", storageRouter)
+app.use("/storage", AuthMiddleware, storageRouter)
