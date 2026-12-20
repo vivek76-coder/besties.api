@@ -28,12 +28,25 @@ const authSchema = new Schema({
         type: String,
         required: true,
         trim: true
+    },
+    refreshToken: {
+        type: String
+    },
+    Expiry: {
+        type: Date
     }
 })
 
 authSchema.pre('save', async function(){
     this.password = await bcrypt.hash(this.password.toString(), 12)
 })
+
+authSchema.pre('save', function(){
+    this.refreshToken = null
+    this.Expiry = null
+
+})
+
 
 const AuthModel = model('auth', authSchema)
 
