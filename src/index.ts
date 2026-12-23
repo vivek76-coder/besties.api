@@ -9,6 +9,7 @@ import authRouter from './router/auth.router'
 import cookieParser from 'cookie-parser'
 import storageRouter from './router/storage.router'
 import AuthMiddleware from './middleware/auth.middleware'
+import friendRouter from './router/friends.router'
 
 const app = express()
 app.listen(process.env.PORT || 8080, ()=>console.log(`server running on ${process.env.PORT}`))
@@ -23,3 +24,4 @@ app.use(express.urlencoded({extended: false}))
 
 app.use("/auth", authRouter)
 app.use("/storage", AuthMiddleware, storageRouter)
+app.use('/friends', AuthMiddleware, friendRouter)

@@ -2,7 +2,6 @@ import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from 
 import { Request, Response } from "express";
 import { CatchError, TryError } from "../util/Error";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import path from "node:path";
 import { downloadObject, isFileExist, uploadObject } from "../util/s3";
 
     export const downloadFile = async (req: Request, res: Response)=>{
@@ -29,11 +28,12 @@ import { downloadObject, isFileExist, uploadObject } from "../util/s3";
         try{
            const path = req.body?.path
            const type = req.body?.type
+           const status = req.body?.status
 
-           if(!path  || !type)
-             throw TryError("path and type are required", 404)
+           if(!path  || !type || !status)
+             throw TryError("path and type and status are required", 404)
 
-            const url = await uploadObject(path, type)
+            const url = await uploadObject(path, type, status)
             res.json({url})
         } catch(err: unknown)
         {

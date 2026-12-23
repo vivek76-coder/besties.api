@@ -68,7 +68,7 @@ export const login = async (req: sessionInterface, res: Response)=>{
         fullname: user.fullname,
         email: user.email,
         mobile: user.mobile,
-        image: user.image ? await downloadObject(user.image): null
+        image: user.image 
        }
 
        const {accessToken, refreshToken} = generateToken(payload)
@@ -91,9 +91,6 @@ export const refreshToken = async (req: sessionInterface, res: Response)=>{
     try{
         if(!req.session)
             throw TryError("failed to refresh Token", 401)
-
-        req.session.image = req.session.image ? await downloadObject(req.session.image) : null
-
         const {accessToken, refreshToken} = generateToken(req.session)
 
         await AuthModel.updateOne({_id: req.session.id}, {$set: {
@@ -126,12 +123,11 @@ export const getSession = async (req: Request, res: Response)=>{
 
 export const updatePictureProfile = async (req: sessionInterface, res: Response)=>{
     try{
-        const path = req.body?.path
+        const path = `${process.env.S3_URL}/${req.body?.path}`
         if(!path)
             throw TryError("path is missing", 400)
         await AuthModel.updateOne({_id : req.session?.id}, {$set: {image: path}})
-        const url = await downloadObject(path)
-        res.json({url})
+        res.json({image: path})
     } catch(err: unknown) {
         CatchError(err, res, "failed to update picture profile")
     }
