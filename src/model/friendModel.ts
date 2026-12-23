@@ -1,4 +1,5 @@
 import mongoose, { model, Schema } from "mongoose";
+import { TryError } from "../util/Error";
 
 const friendSchema = new Schema({
     user: {
@@ -10,14 +11,18 @@ const friendSchema = new Schema({
         ref: 'auth'
     },
     status:{
-        type: ['rejected', 'accepted', 'requested'],
+        type: String,
+        enum: ['accepted', 'requested'],
         default: 'requested'
-    },
-    type:{
-        type: ['sent', 'recieved'],
-        default: 'sent'
     }
 },{timestamps: true})
-const FriendModel = model('/friends', friendSchema)
+
+friendSchema.pre('save', async function(){    
+        const count = await model('friend').countDocuments({user: this.user, friend: this.friend})
+        
+        if(count > 0 )
+            throw new Error("friend request aready sent")
+})
+const FriendModel = model('friend', friendSchema)
 
 export default FriendModel

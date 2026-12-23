@@ -1,11 +1,12 @@
 import { Router } from "express";
-import { addFriend, fetchFriends, friendSuggestion } from "../controller/friends.controller";
+import { addFriend, deleteFriend, fetchFriends, friendSuggestion } from "../controller/friends.controller";
 
 const friendRouter = Router()
 
 friendRouter.post('/', addFriend)
-friendRouter.post('/fetchFriends', fetchFriends)
+friendRouter.get('/fetch', fetchFriends)
 friendRouter.get('/', friendSuggestion)
+friendRouter.delete('/:id', deleteFriend)
 
 export default friendRouter 
 
