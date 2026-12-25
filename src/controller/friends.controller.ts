@@ -68,3 +68,25 @@ export const friendSuggestion = async (req: sessionInterface, res: Response)=>{
         CatchError(err, res, "failed to fetch friendSuggesstion")
     } 
 }
+
+export const friendRequest = async (req: sessionInterface, res: Response)=>{
+    try{
+       if(!req.session)
+        throw TryError("failed to fetch friend request", 401)
+       const friends = await FriendModel.find(
+        {friend: req.session.id, status: 'requested'}
+        ).populate('user', "fullname image")
+        res.json(friends)
+    } catch(err: unknown) {
+        CatchError(err, res, "failed to fetch friend request")
+    } 
+}
+
+export const updateFriendStatus = async (req: sessionInterface, res: Response)=>{
+    try{
+       const data = await FriendModel.findByIdAndUpdate(req.params.id, {status: req.body.status}, {new : true})
+       res.json(data)
+    } catch(err: unknown) {
+        CatchError(err, res, "failed to fetch friend request")
+    } 
+}
