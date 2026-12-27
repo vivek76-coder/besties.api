@@ -20,8 +20,21 @@ export const fetchFriends = async (req: sessionInterface, res: Response)=>{
     
     try{
       const user = req.session?.id
-      const friends = await FriendModel.find({user: user}).populate("friend")
-      res.json(friends)
+     const friends = await FriendModel.find({
+        $or: [
+            { user: user },
+            { friend: user }
+        ]
+        })
+        .populate("friend", "fullname image")
+        .populate("user", "fullname image");
+
+       const Modified =  friends.map((item: any) => ({
+            ...item.toObject(),
+            friend: item.friend?._id?.toString() === user ? item.user : item.friend
+        }))
+
+      res.json(Modified)
     } catch(err: unknown) {
         CatchError(err, res, "failed to fetch addFriend")
     }
@@ -58,7 +71,10 @@ export const friendSuggestion = async (req: sessionInterface, res: Response)=>{
         ])
         
        const modified =  await Promise.all(friends.map(async (item)=>{
-            const count = await FriendModel.countDocuments({friend: item._id})
+            const count = await FriendModel.countDocuments({status: "accepted", $or:[
+                {user: new mongoose.Types.ObjectId(req.session?.id), friend: item._id},
+                {user: item._id,friend: new mongoose.Types.ObjectId(req.session?.id)}
+            ]})
             return count ===0 ? item : null
         }))
 
